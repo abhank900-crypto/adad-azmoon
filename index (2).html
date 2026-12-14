@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>آزمون عددهای قبل و بعد | پایه اول</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#fff1c9,#d9f4ff);color:#24324a;min-height:100vh;display:grid;place-items:center;padding:18px}
+.app{width:min(720px,100%);background:#fff;border-radius:26px;padding:24px;box-shadow:0 12px 35px #37536a22;text-align:center}
+h1{color:#5a45b5;margin:5px 0}.sub{color:#64748b}.pill{display:inline-block;background:#e8e4ff;color:#5140a5;padding:8px 14px;border-radius:20px;margin:6px}
+.progress{height:12px;background:#edf0f7;border-radius:20px;overflow:hidden;margin:18px 0}.bar{height:100%;width:0;background:#39b98b;transition:.3s}
+.question{font-size:clamp(23px,5vw,32px);font-weight:bold;margin:24px 0;line-height:1.9}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+button{border:0;border-radius:16px;padding:15px;font-size:21px;font-weight:bold;cursor:pointer;background:#eaf5ff;color:#24527b}
+button:disabled{opacity:.7;cursor:default}.answer{border:2px solid #d5e8f7}.primary{background:#6554c0;color:#fff;padding:14px 28px;margin-top:18px}
+.feedback{min-height:34px;font-weight:bold;margin:16px 0;font-size:19px}.good{color:#14966c}.bad{color:#d05a4d}.hidden{display:none}.result{font-size:24px;line-height:2}.stars{font-size:34px}
+@media(max-width:420px){.app{padding:18px}.answers{gap:9px}button{padding:13px;font-size:19px}}
+</style></head>
+<body><main class="app">
+<div class="pill">🌈 ریاضی شاد پایه اول</div><h1>آزمون عددهای قبل و بعد</h1>
+<p class="sub">ویژه دانش‌آموزان کلاس اول · آموزگار: خانم خداداد</p>
+<section id="quiz">
+<div><span class="pill" id="counter">سؤال ۱ از ۲۰</span><span class="pill" id="score">امتیاز: ۰</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="question" id="question"></div><div class="answers" id="answers"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<button class="primary hidden" id="next">سؤال بعدی ←</button>
+</section>
+<section id="finish" class="hidden"><div class="stars">🏆🌟🎉</div><h2>آفرین قهرمان!</h2><div class="result" id="result"></div><button class="primary" onclick="start()">🔁 دوباره تلاش می‌کنم</button></section>
+</main>
+<script>
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+let questions=[],index=0,score=0,locked=false;
+function makeQuestions(){
+ const qs=[];
+ for(let i=0;i<20;i++){
+  const type=i%3, n=type===0?1+Math.floor(Math.random()*14):type===1?2+Math.floor(Math.random()*13):1+Math.floor(Math.random()*13);
+  if(type===0) qs.push({q:'عددِ قبل از '+fa(n+1)+' کدام است؟',a:n});
+  else if(type===1) qs.push({q:'عددِ بعد از '+fa(n-1)+' کدام است؟',a:n});
+  else qs.push({q:'جای خالی را پیدا کن: '+fa(n)+' ، ؟ ، '+fa(n+2),a:n+1});
+ }
+ qs[0]={q:'عددِ قبل از ۲ کدام است؟',a:1};
+ qs[1]={q:'عددِ بعد از ۱۴ کدام است؟',a:15};
+ return qs.map(x=>{let opts=new Set([x.a]);while(opts.size<4)opts.add(1+Math.floor(Math.random()*15));return {...x,opts:[...opts].sort(()=>Math.random()-.5)}});
+}
+function start(){questions=makeQuestions();index=0;score=0;locked=false;document.getElementById('quiz').classList.remove('hidden');document.getElementById('finish').classList.add('hidden');show()}
+function show(){locked=false;let q=questions[index];document.getElementById('counter').textContent='سؤال '+fa(index+1)+' از ۲۰';document.getElementById('score').textContent='امتیاز: '+fa(score);document.getElementById('bar').style.width=(index/20*100)+'%';document.getElementById('question').textContent=q.q;document.getElementById('feedback').textContent='';document.getElementById('next').classList.add('hidden');let box=document.getElementById('answers');box.innerHTML='';q.opts.forEach(v=>{let b=document.createElement('button');b.className='answer';b.textContent=fa(v);b.onclick=()=>choose(v,b);box.appendChild(b)})}
+function speak(t){if('speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='fa-IR';u.rate=.9;speechSynthesis.speak(u)}}
+function choose(v,btn){if(locked)return;locked=true;let q=questions[index],fb=document.getElementById('feedback');document.querySelectorAll('.answer').forEach(b=>b.disabled=true);if(v===q.a){score++;btn.style.background='#d7f8e9';btn.style.borderColor='#39b98b';fb.textContent='آفرین! پاسخ درست است 👏';fb.className='feedback good';speak('آفرین قهرمان! عالی بود!')}else{btn.style.background='#ffe3df';btn.style.borderColor='#e58b80';fb.textContent='اشکالی ندارد؛ پاسخ درست '+fa(q.a)+' است. 🌱';fb.className='feedback bad';speak('اشکالی ندارد، تلاش خوبی بود')}document.getElementById('score').textContent='امتیاز: '+fa(score);document.getElementById('next').classList.remove('hidden');document.getElementById('next').textContent=index===19?'دیدن نتیجه 🏆':'سؤال بعدی ←'}
+document.getElementById('next').onclick=()=>{index++;if(index<20)show();else finish()};
+function finish(){document.getElementById('quiz').classList.add('hidden');document.getElementById('finish').classList.remove('hidden');let pct=score*5;let msg=pct>=90?'فوق‌العاده بود! تو یک قهرمان ریاضی هستی.':pct>=70?'خیلی خوب بود! به تلاشت ادامه بده.':pct>=50?'آفرین! با تمرین بیشتر بهتر می‌شوی.':'تلاش خوبی کردی؛ دوباره امتحان کن.';document.getElementById('result').innerHTML='نمره تو: <b>'+fa(score)+'/۲۰</b><br>درصد پاسخ‌های درست: <b>'+fa(pct)+'٪</b><br>'+msg;speak(msg);document.getElementById('bar').style.width='100%'}
+start();
+</script></body></html>
